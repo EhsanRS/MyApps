@@ -28,6 +28,8 @@ const merges={
   'Lungs & kidneys':{'Lungs & respiration':'Lungs & airways','Kidneys & nephrons':'Kidneys & urinary system'},
   'Nephron & urinary tract':'Kidneys & urinary system'
  },
+ omics:{'Omics platforms':{'Spatial transcriptomics':'Spatial transcriptomics'}},
+ imaging:{'Medical imaging':{'Animal imaging':'Preclinical imaging'}},
  genetics:{'Genome editing':'Genome engineering','Chromatin & repair':{'Chromatin & nucleosomes':'Chromatin & histones','DNA methylation':'Epigenetic regulation','Breaks & repair':'DNA replication & repair'}},
  signaling:{'Signal transduction':{'Protein modifications':'Molecular interactions','Signaling pathways':'Signaling pathways'}},
  immune:{'Hemostasis':'Clotting & hemostasis','Lymphatic organs':'Lymphoid organs','Blood cells':{'Erythrocytes':'Red blood cells','Hematopoiesis':'Blood formation'}},

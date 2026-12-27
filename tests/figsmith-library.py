@@ -64,6 +64,43 @@ with sync_playwright() as pw:
   dl.value.save_as(path)
   return path
  assert p.locator('.subjectGroup [data-key]').count()==30
+ if not offline:
+  # Parse the same controls Chrome renders, then check every route against
+  # its actual result set, including the topics in collapsed details.
+  checked=p.evaluate("""async()=>{
+    const {catalog,results}=await import('./catalog.js')
+    const {subcategories,narrow,scope}=await import('./browse.js')
+    const index=await catalog(), tree=document.createElement('div'), visited=new Set()
+    let branches=0,topics=0
+    const buttons=field=>Array.from(tree.querySelectorAll('[data-'+field+']'),b=>b.dataset[field])
+    for(const node of document.querySelectorAll('.subjectGroup [data-key]')){
+      const key=node.dataset.key
+      const group=results(index,'',{key})
+      tree.innerHTML=subcategories(group)
+      for(const sub of buttons('sub')){
+        const rows=results(index,'',{key,sub})
+        if(!rows.length)throw Error('Empty '+sub)
+        branches++
+        Object.assign(scope,{key,sub,topic:''})
+        tree.innerHTML=narrow(rows)
+        const options=buttons('topic')
+        if(!options.length)options.push(rows[0].path.topic)
+        for(const topic of options){
+          const filtered=results(rows,'',{key,sub,topic})
+          if(!filtered.length)throw Error('Empty '+topic)
+          for(const row of filtered){
+            if(visited.has(row.id))throw Error('Repeated '+row.id)
+            visited.add(row.id)
+          }
+          topics++
+        }
+      }
+    }
+    Object.assign(scope,{key:'',sub:'',topic:''})
+    return [branches,topics,visited.size]
+  }""")
+  print('Verified subcategories, topics and icons',checked)
+  assert checked[2]==77282
  p.click('[data-key=heart]')
  p.click('[data-sub="Cardiac muscle"]')
  p.click('[data-topic=Cardiomyocytes]')

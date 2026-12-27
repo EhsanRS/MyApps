@@ -109,7 +109,7 @@ with sync_playwright() as pw:
  p.fill('#query','')
  p.click('#templateTab');p.click('[data-tpl="1"]')
  if p.locator('#dialog').is_visible():p.click('#confirm')
- assert p.input_value('#title')=='Spatial transcriptomics'
+ p.wait_for_function("document.querySelector('#title').value==='Spatial transcriptomics'")
  reset()
  p.click('#artTab');p.fill('#query','cardiac organoid')
  p.locator('.tile:has([data-id="cardiac-organoid"]) .fav').click()
