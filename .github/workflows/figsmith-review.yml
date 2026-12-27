@@ -8,10 +8,10 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
       - run: npm ci
@@ -20,22 +20,9 @@ jobs:
         run: |
           python -m pip install playwright==1.55.0
           export CHROME="$(which google-chrome)" TEST_URL=http://127.0.0.1:8791
-          python -m http.server 8791 --bind 127.0.0.1 --directory dist > /dev/null 2>&1 &
-          python - <<'PY'
-          import base64,os
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as pw:
-            browser=pw.chromium.launch(executable_path=os.environ["CHROME"])
-            p=browser.new_page(viewport={"width":1390,"height":920})
-            p.on("pageerror",lambda e: print("ERROR",str(e)))
-            p.goto(os.environ["TEST_URL"]+"/figsmith/")
-            for i,wait in enumerate(["#browse","[data-sub]","[data-topic]"]):
-              p.wait_for_selector(wait,timeout=10000)
-              data=base64.b64encode(p.locator("aside").screenshot(type="jpeg",quality=78)).decode()
-              for j in range(0,len(data),3000): print("VIEW"+str(i),data[j:j+3000])
-              if i==0: p.click("[data-key=heart]")
-              if i==1: p.click('[data-sub="Cardiac muscle"]')
-            browser.close()
-          PY
+          export WRANGLER_SEND_METRICS=false
+          ./node_modules/.bin/wrangler d1 execute DB --local --file=schema.sql
+          ./node_modules/.bin/wrangler dev --local --port 8791 > wrangler.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -fsS "$TEST_URL/figsmith/" > /dev/null || { cat wrangler.log; exit 1; }
           python tests/figsmith-library.py
           python tests/figsmith.py
