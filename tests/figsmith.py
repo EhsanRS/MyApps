@@ -7,7 +7,7 @@ output=Path('.private/figsmith-test')
 output.mkdir(parents=True,exist_ok=True)
 os.chdir(output)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
  p=b.new_page(viewport={'width':1360,'height':840},accept_downloads=True)
  p.set_default_timeout(6000)
  errors=[];uploads=[]
@@ -132,7 +132,7 @@ with sync_playwright() as pw:
  p.keyboard.press('Delete');assert items()==1
  p.click('#undo');assert items()==2
  p.click('#redo');assert items()==1
- p.click('#favorites');p.fill('#query','');p.select_option('#category','Molecular')
+ p.click('#favorites');p.fill('#query','DNA double helix')
  p.locator('[data-id="mol-dna"]').drag_to(p.locator('#page'),target_position={'x':r['width']*.75,'y':r['height']*.5})
  assert items()==2
  p.click('[data-tool=text]');p.mouse.click(cx,cy-140)

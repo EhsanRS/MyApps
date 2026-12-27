@@ -16,18 +16,26 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm test
-      - name: Review icon identifiers
+      - name: Exercise library and editor in Chrome
         run: |
-          node --input-type=module <<'JS'
-          import {readFileSync} from 'node:fs'
-          import {gunzipSync} from 'node:zlib'
-          const data=JSON.parse(gunzipSync(readFileSync('dist/figsmith/library/index.bin')))
-          const paths={}
-          for(const i of [...Object.values(data.originals),...data.items.map(a=>a[2])]){
-            const [cat,sub,topic]=data.topics[i]
-            const group=(paths[cat]??={})
-            const topics=(group[sub]??={})
-            topics[topic]=(topics[topic]??0)+1
-          }
-          for(const entry of Object.entries(paths))console.log('PATHROW',JSON.stringify(entry))
-          JS
+          python -m pip install playwright==1.55.0
+          export CHROME="$(which google-chrome)" TEST_URL=http://127.0.0.1:8791
+          python -m http.server 8791 --bind 127.0.0.1 --directory dist > /dev/null 2>&1 &
+          python - <<'PY'
+          import base64,os
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.environ["CHROME"])
+            p=browser.new_page(viewport={"width":1390,"height":920})
+            p.on("pageerror",lambda e: print("ERROR",str(e)))
+            p.goto(os.environ["TEST_URL"]+"/figsmith/")
+            for i,wait in enumerate(["#browse","[data-sub]","[data-topic]"]):
+              p.wait_for_selector(wait,timeout=10000)
+              data=base64.b64encode(p.locator("aside").screenshot(type="jpeg",quality=78)).decode()
+              for j in range(0,len(data),3000): print("VIEW"+str(i),data[j:j+3000])
+              if i==0: p.click("[data-key=heart]")
+              if i==1: p.click('[data-sub="Cardiac muscle"]')
+            browser.close()
+          PY
+          python tests/figsmith-library.py
+          python tests/figsmith.py

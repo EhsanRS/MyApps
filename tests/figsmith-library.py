@@ -25,7 +25,7 @@ def png_credits(path):
  raise AssertionError('Missing PNG credits')
 
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
  p=b.new_page(accept_downloads=True)
  p.set_default_timeout(16000)
  errors=[];requests=[]
@@ -63,6 +63,34 @@ with sync_playwright() as pw:
   path=output/name
   dl.value.save_as(path)
   return path
+ assert p.locator('.subjectGroup [data-key]').count()==30
+ p.click('[data-key=heart]')
+ p.click('[data-sub="Cardiac muscle"]')
+ p.click('[data-topic=Cardiomyocytes]')
+ tile(servier).wait_for()
+ p.fill('#query','adult cardiomyocytes')
+ tile(servier).wait_for()
+ p.fill('#query','')
+ p.click('[data-up=sub]')
+ p.wait_for_selector('[data-topic=Cardiomyocytes]')
+ p.click('[data-up=key]')
+ p.wait_for_selector('[data-sub="Cardiac muscle"]')
+ p.click('#resetSearch')
+ p.click('[data-key=organoid]')
+ p.click('[data-sub="Organoids by tissue"]')
+ tile('cardiac-organoid').wait_for()
+ p.click('#resetSearch')
+ p.click('[data-key=omics]')
+ p.click('[data-sub="Spatial transcriptomics"]')
+ tile('spatial-slide').wait_for()
+ p.click('#resetSearch')
+ p.click('[data-key=pha]')
+ p.click('[data-grid]')
+ wait_count('5,000')
+ p.click('#resetSearch')
+ p.select_option('#category','pack2')
+ wait_count('262')
+ p.click('#resetSearch')
  p.click('#blank')
  p.click('#browse')
  wait_count('77,282')
