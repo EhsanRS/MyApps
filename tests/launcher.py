@@ -13,6 +13,7 @@ with sync_playwright() as pw:
  p.screenshot(path='/tmp/library-default.png')
  assert p.locator('.open[href="/relay/"]').count()==1
  assert p.locator('.open[href="/cytocount/"]').count()==1
+ assert p.locator('.open[href="/figsmith/"]').count()==1
  builtins=p.locator('.entry').count()
  p.click('[aria-label="Star Relay"]')
  for name,domain,category in [('GitHub','github.com','Development'),('Cloudflare','dash.cloudflare.com','Hosting'),('ChatGPT','chatgpt.com','AI'),('Hugging Face','huggingface.co','AI'),('Google AI Studio','aistudio.google.com','Development')]:

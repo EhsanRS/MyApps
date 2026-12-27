@@ -31,5 +31,17 @@
       "engine/test_v29_features.mjs"
     ],
     "includeLicense": true
+  },
+  {
+    "id": "figsmith",
+    "name": "FigSmith",
+    "category": "Illustration",
+    "description": "Create scientific figures with editable icons and templates",
+    "repo": "EhsanRS/FigSmith",
+    "commit": "71e4e359e4573e27c5ca6d4f362aecc22f7d660f",
+    "folder": "studio",
+    "icon": "icon.svg",
+    "includeLicense": true,
+    "sparseBranch": "biomeders"
   }
 ]

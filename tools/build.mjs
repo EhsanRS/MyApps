@@ -21,13 +21,18 @@ function inject(folder,id){
  if(!page.includes('</head>'))throw Error('Missing head in '+path)
  write(path,page.replace('</head>','<script defer src="/metrics.js" data-app="'+id+'"></script></head>'))
 }
-function checkout({repo,commit,folder,id,includeLicense}){
+function checkout({repo,commit,folder,id,includeLicense,sparseBranch}){
  if(!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit)||!folder?.split('/').every(x=>/^[\w-]+$/.test(x)))throw Error('Pin a commit and a static folder for '+id)
  const dir=resolve('.sources',id,commit)
  const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',env:{...process.env,GIT_TERMINAL_PROMPT:'0'}})
  mkdirSync(dir,{recursive:true})
  const url='https://github.com/'+repo+'.git'
- if(!existsSync(join(dir,'.git')))git('clone','--config','core.autocrlf=false','--no-checkout','--depth=1',url,'.')
+ if(sparseBranch && !/^[a-zA-Z0-9][\w-]*$/.test(sparseBranch))throw Error('Invalid branch')
+ if(!existsSync(join(dir,'.git'))){
+  const options=sparseBranch?['--filter=blob:none','--single-branch','--branch',sparseBranch]:[]
+  git('clone','--config','core.autocrlf=false','--no-checkout','--depth=1',...options,url,'.')
+  if(sparseBranch)git('sparse-checkout','set','--no-cone','/'+folder+'/',...(includeLicense?['/LICENSE']:[]))
+ }
  if(git('config','remote.origin.url').trim()!==url)throw Error('Repository changed. Clear the .sources cache for '+id)
  if(git('rev-parse','HEAD').trim()!==commit)git('fetch','--depth=1','origin',commit)
  // Never execute build or package scripts from an app repository.

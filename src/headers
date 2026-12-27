@@ -14,3 +14,7 @@
   Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; worker-src 'self'
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), display-capture=(), geolocation=(), payment=(), usb=()
+/figsmith/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'
+  Permissions-Policy: microphone=(), display-capture=()

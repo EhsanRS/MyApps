@@ -41,3 +41,16 @@ test('CytoCount ships only runtime files and reports only common counters',()=>{
   assert(!validate({app:'cytocount',counts:{[key]:1}}))
  }
 })
+test('FigSmith publishes only the simplified editor and common counters', async()=>{
+ assert.match(read('dist/index.html','utf8'),/href="\/figsmith\/"/)
+ assert.match(read('dist/figsmith/index.html','utf8'),/data-app="figsmith"/)
+ assert.match(read('dist/figsmith/license.txt','utf8'),/James Lee/)
+ assert(!existsSync('dist/figsmith/corpus'))
+ const {assets,byId,search}=await import('../dist/figsmith/library.js')
+ assert.equal(byId.size,assets.length)
+ for(const term of ['cardiac','organoid','DNA','spatial transcriptomics','microscope']){
+  assert(search(term).length>0,term)
+ }
+ assert(validate({app:'figsmith',counts:{open:1,load_fast:1}}))
+ assert(!validate({app:'figsmith',counts:{figure:1}}))
+})

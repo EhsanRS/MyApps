@@ -1,16 +1,16 @@
 # Biomeders Apps
 
-An independent app catalogue for https://apps.biomeders.nl with Relay at /relay/, CytoCount at /cytocount/ and a data notice at /privacy/. Cloudflare serves each file directly. A small Worker at /api/count aggregates usage in an EU D1 database. A daily cleanup removes old rows. No VPS, separate hostnames, Docker or always-on database server are needed.
+An independent app catalogue for https://apps.biomeders.nl with Relay at /relay/, CytoCount at /cytocount/, FigSmith at /figsmith/ and a data notice at /privacy/. Cloudflare serves each file directly. A small Worker at /api/count aggregates usage in an EU D1 database. A daily cleanup removes old rows. No VPS, separate hostnames, Docker or always-on database server are needed.
 
 ## Deploy from GitHub
 
-Pushes to `main` build and test both apps and run a Cloudflare dry run. The publish step stays off until you run it manually or opt into automatic publishing.
+Pushes to `main` build and test all registered apps and run a Cloudflare dry run. The publish step stays off until you run it manually or opt into automatic publishing.
 
-1. Check that `biomeders.nl` is active in your Cloudflare account and `apps.biomeders.nl` is available or already belongs to this Worker. Publishing makes the catalogue and both apps public.
+1. Check that `biomeders.nl` is active in your Cloudflare account and `apps.biomeders.nl` is available or already belongs to this Worker. Publishing makes the catalogue and all registered apps public.
 2. Copy your Cloudflare **Account ID** from the account dashboard. [Create a Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) scoped to that account and the `biomeders.nl` zone. Grant **Workers Scripts → Edit**, **D1 → Edit** and **Account Settings → Read** on the account, plus **Workers Routes → Edit** and **Zone → Read** on the zone. Keep the token private.
 3. In [MyApps → Settings → Secrets and variables → Actions](https://github.com/EhsanRS/MyApps/settings/secrets/actions), add two repository secrets named `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Relay uses each visitor’s own Gemini key.
 4. Open [Deploy to Cloudflare](https://github.com/EhsanRS/MyApps/actions/workflows/cloudflare.yml), select **Run workflow**, choose **main** and run it. The final step creates or reuses the EU D1 database, initializes the schema and publishes the tested files. The Worker manages the custom domain and HTTPS. A successful dry run alone leaves production unchanged.
-5. Once the certificate is ready, check [the library](https://apps.biomeders.nl/), [Relay](https://apps.biomeders.nl/relay/) and [CytoCount](https://apps.biomeders.nl/cytocount/). Try the built-in samples.
+5. Once the certificate is ready, check [the library](https://apps.biomeders.nl/), [Relay](https://apps.biomeders.nl/relay/), [CytoCount](https://apps.biomeders.nl/cytocount/) and [FigSmith](https://apps.biomeders.nl/figsmith/). Try the built-in samples.
 
 For automatic publishing after successful checks on `main`, set the [Actions repository variable](https://github.com/EhsanRS/MyApps/settings/variables/actions) `AUTO_DEPLOY` to `true`. Delete it to return to manual releases. Use one deployment system for this Worker to avoid duplicate releases. When an app changes, update its reviewed commit in `apps.json` in this repository. A push to an app repository alone does not change the hosted version.
 
@@ -40,6 +40,12 @@ The deploy command creates or reuses the EU-restricted D1 database biomeders-app
 The catalogue is a separate Git project. It owns the homepage, metrics, publishing scripts and apps.json. Relay lives in [EhsanRS/Relay](https://github.com/EhsanRS/Relay). No application source trees need to be committed to this catalogue. Removing a registry entry and deploying again removes its route without changing the app repository.
 
 Use **Add app** to bookmark a live website in this browser. Check **I made this app** to see it under My apps. Star an app for quick access. Press / to search, then Enter to open the first result. Use Library settings for a JSON backup. Imports replace local settings and shortcuts after confirmation. Personal entries are never added to the shared registry. Browser storage is accessible to trusted apps on this origin, so avoid sensitive links.
+
+### FigSmith
+
+The catalogue publishes the `studio` directory from [EhsanRS/FigSmith](https://github.com/EhsanRS/FigSmith/tree/biomeders) at /figsmith/. The build uses a sparse checkout of the pinned commit to avoid downloading the full upstream illustration corpus. Only that directory and the MIT license are included. Keep `sparseBranch` set to `biomeders` and update the pin when publishing a new version.
+
+The simplified editor runs in the browser. Templates, icons, vector exports, PNG rendering and draft storage work locally. The app stores the current draft and embedded raster images in IndexedDB and favorites in local storage. Use File → Save project for a backup. FigSmith Simple JSON projects have their own format. The catalogue collects only common aggregate usage counters.
 
 ### CytoCount
 
@@ -85,7 +91,7 @@ Cloudflare Free currently includes unlimited static asset requests, 100,000 dyna
 
 - npm test builds dist and runs counter validation, aggregation, expiration and path checks.
 - npm run example creates .private/example.html with synthetic data.
-- npm run dev runs local Cloudflare emulation. The optional tests/launcher.py, tests/cytocount.py and tests/browser.py use Python Playwright and /usr/bin/chromium with the emulator running after generating the example.
+- npm run dev runs local Cloudflare emulation. The optional tests/launcher.py, tests/cytocount.py, tests/figsmith.py and tests/browser.py use Python Playwright and /usr/bin/chromium with the emulator running after generating the example.
 - To roll back, use the Cloudflare Worker deployments screen or redeploy a previous known-good project. Removing a Worker does not delete the D1 database.
 - Relay’s Windows launcher stays in its own repository. The website uses the browser edition.
 
