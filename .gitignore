@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.private/
+dist/
+.env*
+.dev.vars*
+*.log
+wrangler.local.json
+/sites/
+.sources/
+.cache/
+
