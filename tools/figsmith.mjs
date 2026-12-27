@@ -6,6 +6,8 @@ import {zstdDecompressSync,gzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 
+import {classifyLibrary} from './taxonomy/index.mjs'
+
 const names=['pack-core-hero','pack-editorial-v3']
 const licenses=['CC-BY-3.0','CC-BY-4.0','CC0-1.0','US-Gov-PD']
 export const packFolder='apps/web/public/packs'
@@ -84,6 +86,6 @@ export function buildLibrary(source,destination){
  flush()
  assert.equal(rows.size,0)
  assert(part<19000)
- save('index',{...index,collections:[...collections.keys()],parts:part})
+ save('index',classifyLibrary({...index,collections:[...collections.keys()],parts:part}))
  console.log('Packed '+index.items.length+' FigSmith icons in '+part+' on-demand files')
 }

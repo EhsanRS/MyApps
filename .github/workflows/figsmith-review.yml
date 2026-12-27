@@ -22,7 +22,12 @@ jobs:
           import {readFileSync} from 'node:fs'
           import {gunzipSync} from 'node:zlib'
           const data=JSON.parse(gunzipSync(readFileSync('dist/figsmith/library/index.bin')))
-          for(const [id,name,,pack] of data.items) {
-            if(pack===0&&!/^fs_ed_(chm|bph2|dev2|eco2|gas2|hem2|imm2|lab2|mat2|mic2|msk2|rep2|sta2|clin|cv|epi|met|neu|omx|org|sig|str|syn)_/.test(id))console.log('IDROW',JSON.stringify([id,name]))
+          const paths={}
+          for(const i of [...Object.values(data.originals),...data.items.map(a=>a[2])]){
+            const [cat,sub,topic]=data.topics[i]
+            const group=(paths[cat]??={})
+            const topics=(group[sub]??={})
+            topics[topic]=(topics[topic]??0)+1
           }
+          for(const entry of Object.entries(paths))console.log('PATHROW',JSON.stringify(entry))
           JS
