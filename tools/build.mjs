@@ -1,6 +1,7 @@
 import {readFileSync as read, writeFileSync as write, mkdirSync, rmSync, readdirSync, copyFileSync, existsSync} from 'node:fs'
 import {join,extname,resolve} from 'node:path'
 import {execFileSync} from 'node:child_process'
+import {packFolder,packInputs,buildLibrary} from './figsmith.mjs'
 import apps from '../apps.json' with {type:'json'}
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const ids=new Set(['api','hub','privacy','assets','metrics','admin','cdn-cgi'])
@@ -28,10 +29,11 @@ function checkout({repo,commit,folder,id,includeLicense,sparseBranch}){
  mkdirSync(dir,{recursive:true})
  const url='https://github.com/'+repo+'.git'
  if(sparseBranch && !/^[a-zA-Z0-9][\w-]*$/.test(sparseBranch))throw Error('Invalid branch')
+ const packs=id==='figsmith'?packInputs:[]
  if(!existsSync(join(dir,'.git'))){
   const options=sparseBranch?['--filter=blob:none','--single-branch','--branch',sparseBranch]:[]
   git('clone','--config','core.autocrlf=false','--no-checkout','--depth=1',...options,url,'.')
-  if(sparseBranch)git('sparse-checkout','set','--no-cone','/'+folder+'/',...(includeLicense?['/LICENSE']:[]))
+  if(sparseBranch)git('sparse-checkout','set','--no-cone','/'+folder+'/',...(includeLicense?['/LICENSE']:[]),...packs.map(p=>'/'+p))
  }
  if(git('config','remote.origin.url').trim()!==url)throw Error('Repository changed. Clear the .sources cache for '+id)
  if(git('rev-parse','HEAD').trim()!==commit)git('fetch','--depth=1','origin',commit)
@@ -44,6 +46,12 @@ function checkout({repo,commit,folder,id,includeLicense,sparseBranch}){
   if(!git('ls-tree',commit,'--','LICENSE').startsWith('100644 blob '))throw Error('Missing license for '+id)
   mkdirSync('dist/'+id,{recursive:true})
   copyFileSync(join(dir,'LICENSE'),'dist/'+id+'/license.txt')
+ }
+ if(packs.length){
+  for(const path of packs){
+   if(!git('ls-tree',commit,'--',path).startsWith('100644 blob '))throw Error('Missing FigSmith file '+path)
+  }
+  buildLibrary(join(dir,packFolder),'dist/figsmith/library')
  }
  return join(dir,folder)
 }

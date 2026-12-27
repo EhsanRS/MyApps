@@ -54,3 +54,24 @@ test('FigSmith publishes only the simplified editor and common counters', async(
  assert(validate({app:'figsmith',counts:{open:1,load_fast:1}}))
  assert(!validate({app:'figsmith',counts:{figure:1}}))
 })
+test('Full FigSmith index is deduplicated and every on-demand block is available',async()=>{
+ const {gunzipSync}=await import('node:zlib')
+ const block=id=>JSON.parse(gunzipSync(read('dist/figsmith/library/'+id+'.bin')))
+ const index=block('index')
+ const {assets}=await import('../dist/figsmith/library.js')
+ const ids=new Map(index.items.map(r=>[r[0],r[6]]))
+ assert.equal(ids.size,77020)
+ assert.equal(new Set([...ids.keys(),...assets.map(a=>a.id)]).size,77282)
+ assert(index.parts<19000)
+ let attributed=0
+ for(let part=0;part<index.parts;part++){
+  for(const [id,svg,credit] of block(part)){
+   assert.equal(ids.get(id),part)
+   assert(svg.startsWith('<g transform='))
+   if(credit)attributed++
+   ids.delete(id)
+  }
+ }
+ assert.equal(ids.size,0)
+ assert.equal(attributed,1700)
+})

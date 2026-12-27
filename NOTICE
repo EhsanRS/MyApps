@@ -20,4 +20,11 @@ Copyright (c) 2026 James Lee (Bio for Humanity)
 https://github.com/jameshyojaelee/FigSmith
 Distributed under the MIT license, reproduced at /figsmith/license.txt.
 Biomeders adds a simplified editor, templates and original illustrations.
-The FigSmith Editorial subset is CC0 1.0.
+FigSmith Editorial artwork is CC0 1.0.
+The web packs also include US Government public domain artwork from NIAID
+BioArt, Servier Medical Art via Bioicons (CC BY 3.0) and Human Reference
+Atlas artwork via NIAID BioArt (CC BY 4.0). Per-icon credits preserve source
+links, authors, licenses and modification history.
+https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/EhsanRS/FigSmith/blob/biomeders/THIRD_PARTY_NOTICES.md

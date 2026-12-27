@@ -43,7 +43,9 @@ Use **Add app** to bookmark a live website in this browser. Check **I made this 
 
 ### FigSmith
 
-The catalogue publishes the `studio` directory from [EhsanRS/FigSmith](https://github.com/EhsanRS/FigSmith/tree/biomeders) at /figsmith/. The build uses a sparse checkout of the pinned commit to avoid downloading the full upstream illustration corpus. Only that directory and the MIT license are included. Keep `sparseBranch` set to `biomeders` and update the pin when publishing a new version.
+The catalogue publishes the `studio` directory from [EhsanRS/FigSmith](https://github.com/EhsanRS/FigSmith/tree/biomeders) at /figsmith/. The build uses a sparse checkout of the pinned commit to read the editor, MIT license, web search index, manifest and two web packs. Node 24 decompresses the archives at build time. The trusted build tool validates the packs and generates small, compressed static blocks under /figsmith/library/. The raw archives and other repository files are excluded. Keep `sparseBranch` set to `biomeders` and update the pin when publishing a new version.
+
+The editor combines 77,020 indexed icons and 262 original Biomeders icons. The 128 FigSmith icons bundled with the editor also appear in Core and count once. Search queries stay in the browser. The browser requests the compressed index and illustration blocks as needed. Hosting logs can include block paths. Projects reference the original icon IDs, so keep packs available when upgrading. CC BY artwork requires attribution. The editor embeds credits in SVG and PNG exports and offers a separate text file.
 
 The simplified editor runs in the browser. Templates, icons, vector exports, PNG rendering and draft storage work locally. The app stores the current draft and embedded raster images in IndexedDB and favorites in local storage. Use File → Save project for a backup. FigSmith Simple JSON projects have their own format. The catalogue collects only common aggregate usage counters.
 
@@ -93,7 +95,7 @@ Cloudflare Free currently includes unlimited static asset requests, 100,000 dyna
 
 - npm test builds dist and runs counter validation, aggregation, expiration and path checks.
 - npm run example creates .private/example.html with synthetic data.
-- npm run dev runs local Cloudflare emulation. The optional tests/launcher.py, tests/cytocount.py, tests/figsmith.py and tests/browser.py use Python Playwright and /usr/bin/chromium with the emulator running after generating the example.
+- npm run dev runs local Cloudflare emulation. The optional tests/launcher.py, tests/cytocount.py, tests/figsmith.py, tests/figsmith-library.py and tests/browser.py use Python Playwright and /usr/bin/chromium with the emulator running after generating the example.
 - To roll back, use the Cloudflare Worker deployments screen or redeploy a previous known-good project. Removing a Worker does not delete the D1 database.
 - Relay’s Windows launcher stays in its own repository. The website uses the browser edition.
 
