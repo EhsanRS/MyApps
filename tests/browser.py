@@ -10,7 +10,14 @@ with sync_playwright() as pw:
  problems=[]
  p.on('pageerror',lambda e:problems.append(str(e)))
  p.on('console',lambda msg:print(msg.text[:240]) if msg.type=='error' else None)
- p.goto(base+'/')
+ def check_html(response):
+  assert response.ok,response.url
+  assert 'no-transform' in response.headers['cache-control'],response.url
+  assert "script-src 'self';" in response.headers['content-security-policy']
+  assert 'cloudflareinsights.com' not in response.text()
+ check_html(p.goto(base+'/'))
+ for path in ['/relay/','/privacy/','/figsmith/','/cytocount/']:
+  check_html(p.request.get(base+path))
  p.screenshot(path='/tmp/biomeders.png')
  with p.expect_response('**/api/count') as response:
   p.click('.open[href="/relay/"]')
@@ -18,6 +25,19 @@ with sync_playwright() as pw:
  p.wait_for_url(base+'/relay/**')
  assert p.locator('#from option').count()==79
  assert p.evaluate("document.featurePolicy.allowsFeature('microphone')&&document.featurePolicy.allowsFeature('display-capture')")
+ def translate(route):
+  req=route.request
+  assert req.method=='POST' and 'api-revision' not in req.headers
+  assert req.headers['x-goog-api-key']=='test-only'
+  assert req.post_data_json['store'] is False
+  route.fulfill(json={'steps':[{'type':'model_output','content':[{'type':'text','text':json.dumps({'translation':'خوش آمدید'})}]}]})
+ p.route('https://generativelanguage.googleapis.com/v1beta/interactions',translate)
+ p.click('#settings')
+ p.fill('#key','test-only')
+ p.select_option('#engine','clips')
+ p.click('#test')
+ p.wait_for_selector('#testResult:has-text("Connected.")')
+ p.click('#config .close')
  p.evaluate("""async()=>{const ctx=new AudioContext();await ctx.audioWorklet.addModule('audio.js');await ctx.close()}""")
  p.click('#sample')
  p.fill('#input','never send this chat text')

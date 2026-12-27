@@ -79,6 +79,8 @@ The build injects aggregate counters in hosted app HTML. Optional integrations/A
 
 ## Analytics and cost
 
+The HTML routes set `Cache-Control: public, max-age=0, must-revalidate, no-transform` to [prevent automatic Cloudflare Web Analytics injection](https://developers.cloudflare.com/web-analytics/faq/). Keep `script-src 'self'` and the built-in aggregate counters. Include the same header on new app pages. Relay calls Google directly with JSON and the visitor's API key. Google rejects the obsolete `Api-Revision` header during browser preflight.
+
 The database keeps UTC date, app slug and totals only. Counters track opens, time on visible pages, performance buckets, feature use, translation activity and error categories. Counter batches leave the browser when a page loads, becomes hidden, exits, or has pending counts after two minutes. DNT and GPC suppress reporting. Missing reports, multiple tabs, bots and reloads affect counts. A successful capture start means an audio source connected. First translation time includes initial silence. Do not interpret these counts as unique people or cohorts.
 
 The API accepts only bounded positive integers against a fixed allowlist. It does not collect tracking IDs, IP addresses, referrers, full URLs, pasted text, clipboard contents, speech, keys or raw messages. Cloudflare sees normal network metadata and may process logs according to your account settings. Keep optional Cloudflare browser analytics and third-party tracking disabled if unnecessary. Relay sends selected audio and text to Google using each visitor's key. Review applicable privacy and consent requirements before launch.

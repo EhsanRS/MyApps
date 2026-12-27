@@ -5,7 +5,7 @@
     "category": "Translation",
     "description": "Live captions and translation from your mic or browser",
     "repo": "EhsanRS/Relay",
-    "commit": "1b68dd09b02217b83b9668ad28c6da0cb9643461ebb7fabca20a9bc728e23e71",
+    "commit": "94fd06c23c93985d951b617d20d43df6db05cac02498f154c55d76cc6dd73c57",
     "folder": "web",
     "icon": "logo.svg",
     "integration": true
