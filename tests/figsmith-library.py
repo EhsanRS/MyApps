@@ -25,7 +25,7 @@ def png_credits(path):
  raise AssertionError('Missing PNG credits')
 
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
  p=b.new_page(accept_downloads=True)
  p.set_default_timeout(16000)
  errors=[];requests=[]
@@ -63,6 +63,71 @@ with sync_playwright() as pw:
   path=output/name
   dl.value.save_as(path)
   return path
+ assert p.locator('.subjectGroup [data-key]').count()==30
+ if not offline:
+  # Parse the same controls Chrome renders, then check every route against
+  # its actual result set, including the topics in collapsed details.
+  checked=p.evaluate("""async()=>{
+    const {catalog,results}=await import('./catalog.js')
+    const {subcategories,narrow,scope}=await import('./browse.js')
+    const index=await catalog(), tree=document.createElement('div'), visited=new Set()
+    let branches=0,topics=0
+    const buttons=field=>Array.from(tree.querySelectorAll('[data-'+field+']'),b=>b.dataset[field])
+    for(const node of document.querySelectorAll('.subjectGroup [data-key]')){
+      const key=node.dataset.key
+      const group=results(index,'',{key})
+      tree.innerHTML=subcategories(group)
+      for(const sub of buttons('sub')){
+        const rows=results(index,'',{key,sub})
+        if(!rows.length)throw Error('Empty '+sub)
+        branches++
+        Object.assign(scope,{key,sub,topic:''})
+        tree.innerHTML=narrow(rows)
+        const options=buttons('topic')
+        if(!options.length)options.push(rows[0].path.topic)
+        for(const topic of options){
+          const filtered=results(rows,'',{key,sub,topic})
+          if(!filtered.length)throw Error('Empty '+topic)
+          for(const row of filtered){
+            if(visited.has(row.id))throw Error('Repeated '+row.id)
+            visited.add(row.id)
+          }
+          topics++
+        }
+      }
+    }
+    Object.assign(scope,{key:'',sub:'',topic:''})
+    return [branches,topics,visited.size]
+  }""")
+  print('Verified subcategories, topics and icons',checked)
+  assert checked[2]==77282
+ p.click('[data-key=heart]')
+ p.click('[data-sub="Cardiac muscle"]')
+ p.click('[data-topic=Cardiomyocytes]')
+ tile(servier).wait_for()
+ p.fill('#query','adult cardiomyocytes')
+ tile(servier).wait_for()
+ p.fill('#query','')
+ p.click('[data-up=sub]')
+ p.wait_for_selector('[data-topic=Cardiomyocytes]')
+ p.click('[data-up=key]')
+ p.wait_for_selector('[data-sub="Cardiac muscle"]')
+ p.click('#resetSearch')
+ p.click('[data-key=organoid]')
+ p.click('[data-sub="Organoids by tissue"]')
+ tile('cardiac-organoid').wait_for()
+ p.click('#resetSearch')
+ p.click('[data-key=omics]')
+ p.click('[data-sub="Spatial transcriptomics"]')
+ tile('spatial-slide').wait_for()
+ p.click('#resetSearch')
+ p.click('[data-key=pha]')
+ p.click('[data-grid]')
+ wait_count('5,000')
+ p.click('#resetSearch')
+ p.select_option('#category','pack2')
+ wait_count('262')
+ p.click('#resetSearch')
  p.click('#blank')
  p.click('#browse')
  wait_count('77,282')

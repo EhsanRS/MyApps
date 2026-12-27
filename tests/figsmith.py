@@ -7,7 +7,7 @@ output=Path('.private/figsmith-test')
 output.mkdir(parents=True,exist_ok=True)
 os.chdir(output)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
  p=b.new_page(viewport={'width':1360,'height':840},accept_downloads=True)
  p.set_default_timeout(6000)
  errors=[];uploads=[]
@@ -23,6 +23,7 @@ with sync_playwright() as pw:
  def reset():
   p.click('#blank')
   if p.locator('#dialog').is_visible():p.click('#confirm')
+  p.wait_for_function("()=>document.querySelectorAll('#drawing > g').length===0")
  def items():return p.locator('#drawing > g').count()
  def drag(x,y,x2,y2):
   p.mouse.move(x,y);p.mouse.down();p.mouse.move(x2,y2,steps=6);p.mouse.up()
@@ -109,7 +110,7 @@ with sync_playwright() as pw:
  p.fill('#query','')
  p.click('#templateTab');p.click('[data-tpl="1"]')
  if p.locator('#dialog').is_visible():p.click('#confirm')
- assert p.input_value('#title')=='Spatial transcriptomics'
+ p.wait_for_function("()=>document.querySelector('#title').value==='Spatial transcriptomics'")
  reset()
  p.click('#artTab');p.fill('#query','cardiac organoid')
  p.locator('.tile:has([data-id="cardiac-organoid"]) .fav').click()
@@ -132,13 +133,15 @@ with sync_playwright() as pw:
  p.keyboard.press('Delete');assert items()==1
  p.click('#undo');assert items()==2
  p.click('#redo');assert items()==1
- p.click('#favorites');p.fill('#query','');p.select_option('#category','Molecular')
+ p.click('#favorites');p.fill('#query','DNA double helix')
  p.locator('[data-id="mol-dna"]').drag_to(p.locator('#page'),target_position={'x':r['width']*.75,'y':r['height']*.5})
  assert items()==2
  p.click('[data-tool=text]');p.mouse.click(cx,cy-140)
  p.fill('#textField','Private <RNA> & expression');p.click('#confirm')
+ p.wait_for_selector('#drawing text')
  p.mouse.dblclick(cx,cy-140)
  p.wait_for_selector('#textField');p.fill('#textField','Private <RNA> & transcription');p.click('#confirm')
+ p.wait_for_function("()=>document.querySelector('#drawing text')?.textContent.includes('transcription')")
  assert items()==3
  p.click('[data-tool=arrow]');drag(cx-30,cy,cx+90,cy)
  p.click('[data-edit=dash]');assert items()==4
