@@ -43,5 +43,13 @@
     "icon": "icon.svg",
     "includeLicense": true,
     "sparseBranch": "biomeders"
+  },
+  {
+    "id": "biomed-proof",
+    "name": "Biomed Proof",
+    "category": "Scientific writing",
+    "description": "Review biomedical manuscripts, proofs and grants on Hugging Face",
+    "url": "https://huggingface.co/spaces/ERazaghi/biomed-proof",
+    "mine": true
   }
 ]

@@ -14,6 +14,9 @@ with sync_playwright() as pw:
  assert p.locator('.open[href="/relay/"]').count()==1
  assert p.locator('.open[href="/cytocount/"]').count()==1
  assert p.locator('.open[href="/figsmith/"]').count()==1
+ proof=p.locator('.open[href="https://huggingface.co/spaces/ERazaghi/biomed-proof"]')
+ assert proof.count()==1 and proof.get_attribute('target')=='_blank'
+ assert 'noopener' in proof.get_attribute('rel').split()
  builtins=p.locator('.entry').count()
  p.click('[aria-label="Star Relay"]')
  for name,domain,category in [('GitHub','github.com','Development'),('Cloudflare','dash.cloudflare.com','Hosting'),('ChatGPT','chatgpt.com','AI'),('Hugging Face','huggingface.co','AI'),('Google AI Studio','aistudio.google.com','Development')]:
@@ -33,6 +36,7 @@ with sync_playwright() as pw:
   if w==390:p.screenshot(path='/tmp/library-mobile.png',full_page=True)
  p.click('[data-view="own"]')
  assert p.locator('.entry').count()==builtins
+ assert proof.is_visible()
  p.click('[data-view="star"]')
  assert p.locator('.entry').count()==2
  p.click('[data-view="all"]')
