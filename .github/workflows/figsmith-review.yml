@@ -1,0 +1,28 @@
+name: Check FigSmith library
+on:
+  push:
+    branches: [figsmith-library-review]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Review icon identifiers
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs'
+          import {gunzipSync} from 'node:zlib'
+          const data=JSON.parse(gunzipSync(readFileSync('dist/figsmith/library/index.bin')))
+          for(const [id,name,,pack] of data.items) {
+            if(pack===0&&!/^fs_ed_(chm|bph2|dev2|eco2|gas2|hem2|imm2|lab2|mat2|mic2|msk2|rep2|sta2|clin|cv|epi|met|neu|omx|org|sig|str|syn)_/.test(id))console.log('IDROW',JSON.stringify([id,name]))
+          }
+          JS
