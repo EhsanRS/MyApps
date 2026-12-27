@@ -1,0 +1,35 @@
+[
+  {
+    "id": "relay",
+    "name": "Relay",
+    "category": "Translation",
+    "description": "Live captions and translation from your mic or browser",
+    "repo": "EhsanRS/Relay",
+    "commit": "1b68dd09b02217b83b9668ad28c6da0cb9643461ebb7fabca20a9bc728e23e71",
+    "folder": "web",
+    "icon": "logo.svg",
+    "integration": true
+  },
+  {
+    "id": "cytocount",
+    "name": "CytoCount",
+    "category": "Microscopy",
+    "description": "Count cells in slide photos directly in your browser",
+    "repo": "EhsanRS/CytoCount",
+    "commit": "a5d09d8724ae1ea2e36013b69b2621ec9a4ffc3b",
+    "folder": "web",
+    "icon": "icon.svg",
+    "exclude": [
+      "tests",
+      "engine/test_bench_assist.mjs",
+      "engine/test_contract.mjs",
+      "engine/test_export.mjs",
+      "engine/test_fl_compensation.mjs",
+      "engine/test_fluorescence_v28.mjs",
+      "engine/test_focus_stack.mjs",
+      "engine/test_lab_math.mjs",
+      "engine/test_v29_features.mjs"
+    ],
+    "includeLicense": true
+  }
+]

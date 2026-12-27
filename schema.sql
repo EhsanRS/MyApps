@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS totals (
+ day TEXT NOT NULL,
+ app TEXT NOT NULL,
+ counts TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(counts)),
+ PRIMARY KEY(day,app)
+) WITHOUT ROWID;

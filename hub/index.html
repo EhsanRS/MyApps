@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App library · Biomeders</title>
+<link rel="preload" href="/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/hub.css"><link rel="icon" href="/icon.svg">
+<script defer src="/catalogue.js"></script><script defer src="/home.js"></script>
+</head>
+<body class="home">
+<header><nav>
+<a class="brand" href="/" aria-label="Biomeders home"><img src="/mark.svg" width="32" height="32" alt=""><span>biomeders<span class="period">.</span></span></a>
+<a class="privacy" href="/privacy/">Privacy</a>
+<button id="theme" class="icon" data-icon="moon" title="Dark mode" aria-label="Dark mode"></button>
+<button id="add" class="primary" data-icon="plus">Add app</button>
+</nav>
+<div class="intro"><h1>App <em>library.</em></h1>
+<div class="search">
+<span data-icon="search"></span><input type="search" id="query" aria-label="Search apps" placeholder="Search apps, categories or websites" autocomplete="off" spellcheck="false">
+<kbd>/</kbd></div>
+</div></header>
+<main>
+<div class="toolbar">
+<div class="tabs" role="group" aria-label="Filter apps">
+<button data-view="all" data-icon="grid" aria-pressed="true">All apps <span id="total"></span></button>
+<button data-view="star" data-icon="star" aria-pressed="false">Starred</button>
+<button data-view="own" data-icon="code" aria-pressed="false">My apps</button>
+</div>
+<label class="sort"><span data-icon="sort"></span><select id="sort" aria-label="Sort apps">
+<option value="favorites">Starred first</option><option value="az">Name A–Z</option><option value="group">Category</option>
+</select><span data-icon="down"></span></label>
+</div>
+<div id="list"><!--apps--></div>
+<div id="empty" hidden><span data-icon="grid"></span><h2></h2><p></p><button id="reset">Show all apps</button></div>
+<p id="alert" role="status"></p>
+</main>
+<footer><span>Made by Ehsan Razaghi</span><button id="library" data-icon="sliders">Library settings</button></footer>
+<dialog id="editor" aria-labelledby="formTitle"><form id="form">
+<div class="title"><h2 id="formTitle">Add app</h2><button class="icon close" type="button" aria-label="Close" data-icon="x"></button></div>
+<label>App name<input id="name" required maxlength="54" placeholder="My notes"></label>
+<label>Web address<input id="url" required maxlength="1500" placeholder="https://example.com" inputmode="url" autocomplete="off"></label>
+<label>Category<input id="category" maxlength="36" placeholder="Productivity" list="categories"></label>
+<datalist id="categories"></datalist>
+<label class="choice"><input id="mine" type="checkbox"> I made this app</label>
+<label class="choice"><input id="star" type="checkbox"> Star for quick access</label>
+<p>Saved in this browser only. Use a public link without passwords or access tokens.</p>
+<p id="issue" role="alert"></p>
+<div class="actions"><button id="remove" class="danger" type="button">Remove</button><button type="button" class="close">Cancel</button><button class="primary" id="save">Add app</button></div>
+</form></dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="title"><h2 id="settingsTitle">Library settings</h2><button class="icon close" aria-label="Close" data-icon="x"></button></div>
+<p>Links, stars and preferences stay in this browser. Download a backup to move them to another device.</p>
+<div class="backup"><button id="export" data-icon="download">Export library</button><button id="import" data-icon="upload">Import library</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p id="message" role="status"></p>
+<p>Press <kbd>/</kbd> to search and <kbd>Enter</kbd> to open the first result. External apps open in a new tab.</p>
+</dialog>
+</body></html>

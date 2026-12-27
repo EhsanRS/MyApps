@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Biomeders · App usage</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#123735;background:#f4f7f6;max-width:1180px;padding:4vw;margin:auto}h1{font-size:38px;letter-spacing:-1.6px;margin:6px 0}p,small,span{color:#536e69}header,section,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}select{font:inherit;padding:9px;border-radius:8px;color:inherit;background:white;border:1px solid #ccd9d5}.box,article{background:white;border:1px solid #dfe9e6;border-radius:15px;padding:20px;margin-top:16px}article{flex:1;min-width:145px}b{font-size:30px;display:block;font-variant-numeric:tabular-nums}h2{font-size:19px;margin:0}#chart{display:flex;align-items:end;gap:3px;height:176px;margin:28px 0 6px;border-bottom:1px solid #cbdbd7;background:repeating-linear-gradient(#edf2f1 0 1px,transparent 1px 25%)}#chart i{flex:1;background:#1a897e;border-radius:4px 4px 0 0}#chart i:hover{background:#ff985b}#table{columns:2;column-gap:44px;margin-top:15px}.line{break-inside:avoid;border-top:1px solid #edf2f1;padding:9px 0}.line strong{font-variant-numeric:tabular-nums}label{font-size:14px}small{font-size:14px}@media(max-width:680px){#table{columns:1}article{margin-top:4px}h1{font-size:29px}}
+</style>
+<small>BIOMEDERS &nbsp; / &nbsp; PRIVATE REPORT</small><header><h1>App usage</h1><div><select id="app" aria-label="App"></select> <select id="period" aria-label="Period"><option>7</option><option selected>30</option><option>90</option></select> days</div></header>
+<span id="stamp"><!--date--></span>
+<section id="cards"></section><div class="box"><header><h2>Daily activity</h2><select id="series" aria-label="Chart metric"></select></header><div id="chart"></div><header id="axis"></header></div>
+<div class="box"><h2>All counters</h2><div id="table"></div></div>
+<p>Opens count page loads, including reloads. No visitor IDs are collected. The bars show UTC days. Missing reports appear as zero. Timing starts at navigation or capture, including any silence before the first translation.</p>
+<script>
+const data=/*DATA*/,get=id=>document.getElementById(id)
+const labels={open:'Page opens',launch:'App launches',capture_attempt:'Capture attempts',capture_failed:'Capture setup failures',capture_finished:'Captures ended',capture_seconds:'Recorded duration (seconds)',mic:'Microphone starts',tab:'Tab or window starts',load_fast:'Page load under 1 s',load_mid:'Page load 1–3 s',load_slow:'Page load 3 s or longer',first_fast:'First translation under 2 s',first_mid:'First translation 2–5 s',first_slow:'First translation 5 s or longer',live:'Live starts',clips:'Short clip starts',chat_ok:'Chat translations',translated:'Passages translated',clip_failed:'Failed passage requests',chat_failed:'Failed chat requests',live_failed:'Failed Live connections',js_error:'Browser errors',visible_minutes:'Visible minutes (approx.)',retry:'Retries',reconnect:'Reconnect attempts',swap:'Language swaps',sample:'Sample views',copies:'Clipboard copies',edits:'Corrections',exports:'Transcript exports'}
+const num=x=>x.toLocaleString('en')
+const app=get('app'),period=get('period'),series=get('series')
+app.add(new Option('All apps','*'))
+for(const id of new Set(data.map(r=>r.app)))app.add(new Option(id,id))
+function draw(){
+ const last=Date.parse(get('stamp').textContent.match(/\d{4}-\d{2}-\d{2}/)[0])
+ const days=Array.from({length:+period.value},(_,i)=>new Date(last-(period.value-1-i)*86400000).toISOString().slice(0,10))
+ const rows=data.filter(r=>days.includes(r.day)&&(app.value==='*'||app.value===r.app))
+ const sum=(k,d)=>rows.reduce((n,r)=>n+(!d||r.day===d?r.counts[k]||0:0),0)
+ const keys=Object.keys(labels).filter(k=>sum(k)>0||k==='open')
+ const choice=series.value
+ series.replaceChildren(...keys.map(k=>new Option(labels[k],k)))
+ series.value=keys.includes(choice)?choice:'open'
+ const cards=[['Page opens',num(sum('open'))],['Captures started',num(sum('mic')+sum('tab'))],['Capture hours',(sum('capture_seconds')/3600).toFixed(1)],['Chat translations',num(sum('chat_ok'))]]
+ get('cards').innerHTML=cards.map(([k,v])=>'<article><span>'+k+'</span><b>'+v+'</b></article>').join('')
+ const values=days.map(d=>sum(series.value,d)),peak=Math.max(...values)
+ get('chart').innerHTML=values.map((n,i)=>'<i title="'+days[i]+' · '+num(n)+'" style="height:'+100*n/(peak||1)+'%"></i>').join('')
+ get('axis').innerHTML='<small>'+days[0]+'</small><small>Peak '+num(peak)+'</small><small>'+days.at(-1)+'</small>'
+ get('table').innerHTML=keys.map(k=>'<div class="line"><span>'+labels[k]+'</span><strong>'+num(sum(k))+'</strong></div>').join('')
+}
+app.onchange=period.onchange=series.onchange=draw;draw()
+</script></html>

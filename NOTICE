@@ -1,0 +1,16 @@
+Relay
+Made by Ehsan Razaghi
+Copyright Ehsan Razaghi
+
+Relay is distributed under the Apache License, Version 2.0.
+The Windows launcher uses Gorilla WebSocket, distributed under its own
+BSD-style license. See vendor/github.com/gorilla/websocket/LICENSE.
+
+The Biomeders web edition modifies the Relay interface to add hub navigation, privacy information and optional aggregate usage reporting. This site does not include the Windows launcher.
+
+CytoCount
+Copyright (c) 2026 James Hyojae Lee
+https://github.com/jameshyojaelee/CytoCount
+Distributed under the MIT license, reproduced at /cytocount/license.txt.
+Biomeders adds site navigation, theme styling and aggregate usage counters.
+Research use only.

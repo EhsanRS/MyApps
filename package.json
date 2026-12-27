@@ -1,0 +1,22 @@
+{
+  "name": "biomeders-apps",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "deploy": "npm test && node tools/deploy.mjs",
+    "login": "wrangler login",
+    "report": "node tools/report.mjs",
+    "example": "node tools/report.mjs --example",
+    "dev": "npm run build && wrangler d1 execute DB --local --file=schema.sql && wrangler dev --local --port 8791"
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "6.0.0",
+    "@fontsource/fraunces": "6.0.1",
+    "wrangler": "4.177.0"
+  }
+}

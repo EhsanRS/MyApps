@@ -1,0 +1,166 @@
+--- a/index.html
++++ b/index.html
+@@ -3,5 +3,5 @@
+ <link rel="stylesheet" href="style.css"><link rel="icon" href="logo.svg"><script defer src="live.js"></script><script defer src="app.js"></script></head>
+ <body>
+-<header><nav><img src="logo.svg" width="36" alt=""><b>Relay</b><span class="subtitle">Live interpreter</span><div class="grow"></div>
++<header><nav><img src="logo.svg" width="36" alt=""><b>Relay</b><a href="/" title="All Biomeders apps" style="font-size:13px">Apps</a><span class="subtitle">Live interpreter</span><div class="grow"></div>
+ <button id="help" class="plain" data-icon="help">How to use</button><button id="settings" data-icon="settings">Set up Gemini</button></nav></header>
+ <main>
+@@ -33,5 +33,5 @@
+ <div><div id="output" role="status"></div><div class="bar"><div class="grow"></div><button class="plain" id="copy" data-icon="copy" disabled>Copy</button></div></div>
+ </section>
+-<footer>Made by Ehsan Razaghi <span>·</span> <a href="https://github.com/EhsanRS/Relay" target="_blank" rel="noreferrer">GitHub</a> <span>·</span> <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer">Apache License 2.0</a></footer>
++<footer><a href="/privacy/" target="_blank" rel="noopener">Privacy</a> <span>·</span> Made by Ehsan Razaghi <span>·</span> <a href="https://github.com/EhsanRS/Relay" target="_blank" rel="noreferrer">GitHub</a> <span>·</span> <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer">Apache License 2.0</a></footer>
+ </main>
+ <dialog id="config"><form id="setup">
+--- a/live.js
++++ b/live.js
+@@ -42,4 +42,5 @@
+ }
+ function finishRow(r){
++ if(r.target)metric('translated')
+  r.streaming=false
+  if(!r.target)r.error='No translation received.'
+@@ -85,4 +86,5 @@
+ }
+ function captions(s,c){
++ if(c.outputTranscription?.text)received(s)
+  const incoming=c.inputTranscription, outgoing=c.outputTranscription
+  const pending=s.pending??=[]
+@@ -169,7 +171,7 @@
+   if(s.renew){s.renew=false;s.tries=0;liveConnect(s);return}
+   if([1008,4002].includes(code)||++s.tries>2){
+-   notify(liveError(code));finish(s);return
++   metric('live_failed');notify(liveError(code));finish(s);return
+   }
+-  liveStatus(s,'Reconnecting')
++  metric('reconnect');liveStatus(s,'Reconnecting')
+   notify('Live stream interrupted. Reconnecting… A few words may be missing.')
+   setTimeout(()=>{if(session===s&&!s.stopping)liveConnect(s)},500*s.tries)
+--- a/app.js
++++ b/app.js
+@@ -30,4 +30,11 @@
+ for(let i=0;i<8;i++)add($('meter'),'b')
+ let toastTimer
++function metric(name,n){window.bioCount?.(name,n)}
++function received(s){
++ if(!s||s.received)return
++ s.received=true
++ const ms=performance.now()-s.started
++ metric(ms<2000?'first_fast':ms<5000?'first_mid':'first_slow')
++}
+ function notify(msg){
+  clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=msg
+@@ -158,5 +165,10 @@
+  "zu": "Zulu"
+ }
+-let from='en',to='fa',chatFrom=from,chatTo=to
++// The launch page only passes public preferences, never credentials.
++const launch=new URLSearchParams(location.hash.slice(1))
++const validPair=Object.hasOwn(languagesByCode,launch.get('from'))&&
++ Object.hasOwn(languagesByCode,launch.get('to'))&&launch.get('from')!==launch.get('to')
++let from=validPair?launch.get('from'):'en',to=validPair?launch.get('to'):'fa',chatFrom=from,chatTo=to
++if(launch.get('source')==='mic')$('source').value='mic'
+ function direction(el,code){
+  el.lang=code
+@@ -217,5 +229,5 @@
+  $('input').value=s;chatReset()}catch{$('input').focus();notify('Press Ctrl + V to paste.')}
+ }
+-async function copy(text){try{await navigator.clipboard.writeText(text);notify('Copied to clipboard')}catch{notify('Select the text and press Ctrl + C.')}}
++async function copy(text){try{await navigator.clipboard.writeText(text);metric('copies');notify('Copied to clipboard')}catch{notify('Select the text and press Ctrl + C.')}}
+ $('copy').onclick=()=>copy(chatResult.target)
+ $('input').onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();$('translate').click()}}
+@@ -228,8 +240,8 @@
+   if(v!==chatVersion)return
+   cancelAnimationFrame(chatResult?.views?.target?.frame)
+-  chatResult={target:result.translation}
++  metric('chat_ok');chatResult={target:result.translation}
+   direction($('output'),chatTo);$('output').className='';$('copy').disabled=false
+   reveal(chatResult,'target',$('output'))
+- }catch(e){if(v===chatVersion)notify(e.message)}
++ }catch(e){metric('chat_failed');if(v===chatVersion)notify(e.message)}
+  finally{if(v===chatVersion){$('translate').disabled=false;label($('translate'),'Translate')}}
+ }
+@@ -255,5 +267,5 @@
+  }
+ }
+-$('swap').onclick=()=>{[from,to]=[to,from];languages();update()}
++$('swap').onclick=()=>{metric('swap');[from,to]=[to,from];languages();update()}
+ $('source').onchange=()=>update()
+ languages()
+@@ -349,5 +361,5 @@
+    if(!area.value.trim())return notify('Enter a transcript first.')
+    if(!config.key)return settings()
+-   r.source=area.value.trim();r.edited=true;r.editing=false;r.target='';delete r.draft;submit(r)
++   r.source=area.value.trim();metric('edits');r.edited=true;r.editing=false;r.target='';delete r.draft;submit(r)
+   },'primary')
+   area.onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter')save.click()}
+@@ -361,5 +373,5 @@
+   const node=add(right,'div','passage');direction(node,to);reveal(r,'target',node)
+  }else if(r.error){
+-  if(!r.editing&&(r.source||r.audio))button(actions,'Retry',null,()=>submit(r))
++  if(!r.editing&&(r.source||r.audio))button(actions,'Retry',null,()=>{metric('retry');submit(r)})
+   add(right,'div','error',r.error)
+  }else add(right,'div','placeholder',r.source?'Translating…':'Waiting for speech recognition…')
+@@ -388,8 +400,10 @@
+    r.el.remove();rows=rows.filter(x=>x!==r);return
+   }
++  if(r.audio&&r.capture===session?.started){received(session);metric('translated')}
++  delete r.capture
+   r.source=r.source||result.transcript;r.target=result.translation;delete r.audio
+  }catch(e){
+   if(!r.el.isConnected)return
+-  r.error=e.message
++  metric('clip_failed');r.error=e.message
+   if(r.audio&&++failures>=3&&session){stop();notify('Capture stopped after repeated errors. Check Gemini settings and retry the clips.')}
+  }finally{busy--;if(r.el.isConnected)draw(r);update();pump()}
+@@ -400,4 +414,5 @@
+ $('sample').onclick=()=>{
+  if(rows.length)return clear()
++ metric('sample')
+  for(const [at,en,faText] of [
+  ['00:00','Welcome back. Today we’ll look at how to give useful feedback.','خوش برگشتید. امروز می‌خواهیم ببینیم چطور می‌توانیم بازخورد مفید بدهیم.'],
+@@ -412,5 +427,5 @@
+  const lines=rows.map(r=>r.at+(r.sample?' (Sample)':'')+'\r\n'+(r.source||'[Pending audio]')+'\r\n'+(r.target||r.error||'[Pending translation]')).join('\r\n\r\n')
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines],{type:'text/plain;charset=utf-8'}))
+- a.download='Relay-'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
++ a.download='Relay-'+new Date().toISOString().slice(0,10)+'.txt';a.click();metric('exports');setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+ function wav(pcm,rate){
+@@ -438,4 +453,5 @@
+  s.stream.getTracks().forEach(t=>t.stop())
+  if(s.live){seal(s);s.ws?.close(1000)}
++ metric('capture_finished');metric('capture_seconds',Math.round(elapsed-s.base))
+  s.ctx.close();session=null;$('start').disabled=false;update()
+ }
+@@ -447,4 +463,5 @@
+  if(rows[0]?.sample)return notify('Close the sample before starting capture.')
+  if(!navigator.mediaDevices?.[mic?'getUserMedia':'getDisplayMedia'])return notify('Open Relay in the latest Brave, Chrome or Edge on Windows.')
++ metric('capture_attempt')
+  let stream,ctx
+  $('start').disabled=true;update()
+@@ -465,4 +482,5 @@
+   const base=elapsed,started=performance.now()
+   const s=session={stream,ctx,node,src,live,base,started,cfg:{...config},backlog:[],tries:0,sent:0}
++  metric(mic?'mic':'tab');metric(live?'live':'clips')
+   if(live)liveConnect(s)
+   failures=0
+@@ -474,5 +492,5 @@
+    if(data.pcm&&!live){
+     const at=time(Math.max(base,elapsed-data.pcm.length/data.rate))
+-    submit(append({at,audio:wav(data.pcm,data.rate)}))
++    submit(append({at,capture:s.started,audio:wav(data.pcm,data.rate)}))
+     if(queue.length>=12){stop();notify('Capture stopped to let pending clips finish. Resume when ready.')}
+    }else{
+@@ -485,4 +503,5 @@
+   update()
+  }catch(e){
++  metric('capture_failed')
+   if(session&&session.ctx===ctx)finish(session)
+   else{stream?.getTracks().forEach(t=>t.stop());ctx?.close()}
+@@ -493,2 +512,4 @@
+ window.onbeforeunload=e=>{if(session||rows.some(r=>!r.sample)){e.preventDefault();e.returnValue=true}}
+ update()
++
++if(location.hash==='#sample')$('sample').click()
