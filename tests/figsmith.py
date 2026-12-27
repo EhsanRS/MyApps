@@ -23,6 +23,7 @@ with sync_playwright() as pw:
  def reset():
   p.click('#blank')
   if p.locator('#dialog').is_visible():p.click('#confirm')
+  p.wait_for_function("document.querySelectorAll('#drawing > g').length===0")
  def items():return p.locator('#drawing > g').count()
  def drag(x,y,x2,y2):
   p.mouse.move(x,y);p.mouse.down();p.mouse.move(x2,y2,steps=6);p.mouse.up()
@@ -137,8 +138,10 @@ with sync_playwright() as pw:
  assert items()==2
  p.click('[data-tool=text]');p.mouse.click(cx,cy-140)
  p.fill('#textField','Private <RNA> & expression');p.click('#confirm')
+ p.wait_for_selector('#drawing text')
  p.mouse.dblclick(cx,cy-140)
  p.wait_for_selector('#textField');p.fill('#textField','Private <RNA> & transcription');p.click('#confirm')
+ p.wait_for_function("document.querySelector('#drawing text')?.textContent.includes('transcription')")
  assert items()==3
  p.click('[data-tool=arrow]');drag(cx-30,cy,cx+90,cy)
  p.click('[data-edit=dash]');assert items()==4
